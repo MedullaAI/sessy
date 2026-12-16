@@ -67,5 +67,7 @@ jobs:
         env:
           RAILS_ENV: test
           SESSY_DB: ${{ matrix.database }}
-          DATABASE_URL: ${{ matrix.database == 'postgresql' && 'postgres://postgres@localhost:5432/sessy_dummy_test' || '' }}
-        run: bin/rails db:test:prepare test
+        run: |
+          if [ "$SESSY_DB" = postgresql ]; then export DATABASE_URL=postgres://postgres@localhost:5432/sessy_dummy_test; fi
+          bin/rails db:test:prepare
+          bin/rails test
