@@ -10,8 +10,9 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_01_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_000002) do
   create_table "sessy_events", force: :cascade do |t|
+    t.string "bounce_sub_type"
     t.string "bounce_type"
     t.datetime "created_at", null: false
     t.datetime "event_at", null: false

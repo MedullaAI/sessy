@@ -37,10 +37,5 @@ module Dummy
     #
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
-
-    # Run the engine's migrations from the dummy app (engines don't auto-append
-    # their migrations to a host's `db:migrate`).
-    config.paths["db/migrate"] << Sessy::Engine.root.join("db/migrate").to_s
-    ActiveRecord::Migrator.migrations_paths = config.paths["db/migrate"].to_a
   end
 end

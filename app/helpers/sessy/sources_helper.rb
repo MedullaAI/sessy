@@ -12,6 +12,12 @@ module SourcesHelper
     "#{request.base_url}#{Sessy.webhook_path}/#{source.token}"
   end
 
+  def bounce_breakdown_label(bounce_type, bounce_sub_type)
+    return "Blocked by the suppression list" if bounce_sub_type == Event::SUPPRESSION_LIST_SUB_TYPE
+
+    [ bounce_label(bounce_type.presence || "Unknown"), bounce_sub_type&.underscore&.humanize&.downcase ].compact.join(": ")
+  end
+
   def bounce_label(bounce_type)
     case bounce_type
     when "Permanent"

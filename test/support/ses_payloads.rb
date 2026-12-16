@@ -18,7 +18,7 @@ module SesPayloads
     }
   end
 
-  def ses_bounce_event(message_id: "msg-bounce", recipients: [ "bounce@example.com" ], bounce_type: "Permanent")
+  def ses_bounce_event(message_id: "msg-bounce", recipients: [ "bounce@example.com" ], bounce_type: "Permanent", bounce_sub_type: "General")
     {
       "eventType" => "Bounce",
       "mail" => {
@@ -31,6 +31,7 @@ module SesPayloads
       "bounce" => {
         "timestamp" => "2026-01-01T00:00:05.000Z",
         "bounceType" => bounce_type,
+        "bounceSubType" => bounce_sub_type,
         "bouncedRecipients" => recipients.map { |e| { "emailAddress" => e } }
       }
     }
