@@ -31,6 +31,20 @@ module Sessy
       end
     end
 
+    test "the bounce rate counts hard bounces only, and the breakdown names each kind" do
+      Event.ingest(EventPayload.new(ses_delivery_event(message_id: "msg-2").merge("eventType" => "Send")), source: @source)
+      Event.ingest(EventPayload.new(ses_bounce_event(message_id: "msg-3", bounce_sub_type: "OnAccountSuppressionList")), source: @source)
+      Event.ingest(EventPayload.new(ses_bounce_event(message_id: "msg-4", bounce_type: "Transient", bounce_sub_type: "MailboxFull")), source: @source)
+      Event.update_all(event_at: Time.current)
+
+      get source_path(@source)
+
+      assert response.body.include?("100.0% hard bounced"), "bounce rate should count only the one hard bounce over the one send"
+      assert response.body.include?("Hard bounce: general")
+      assert response.body.include?("Soft bounce: mailbox full")
+      assert response.body.include?("Blocked by the suppression list")
+    end
+
     test "activity search matches recipient and subject" do
       get source_events_path(@source, query: "OOPS", date_range: "all_time")
       assert response.body.include?("bounce@example.com"), "subject search missed the bounce"

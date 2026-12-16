@@ -15,7 +15,8 @@ class SourcesController < ApplicationController
 
     assign_overview_counts(@overview_events)
 
-    @bounce_rate = percent(@bounce_count, @sent_count)
+    @reputation_bounce_count = @overview_events.reputation_bounces.count
+    @bounce_rate = percent(@reputation_bounce_count, @sent_count)
     @complaint_rate = percent(@complaint_count, @sent_count)
     @open_rate = percent(@unique_open_count, @sent_count)
     @click_rate = percent(@unique_click_count, @sent_count)
@@ -120,15 +121,16 @@ class SourcesController < ApplicationController
       .group(:source_id)
       .pluck(
         Arel.sql("source_id"),
-        Arel.sql("SUM(CASE WHEN event_type = 'Send' THEN 1 ELSE 0 END)"),
-        Arel.sql("SUM(CASE WHEN event_type = 'Bounce' THEN 1 ELSE 0 END)")
-      ).to_h { |source_id, sent, bounced| [ source_id, { sent: sent.to_i, bounced: bounced.to_i } ] }
+        Arel.sql("SUM(CASE WHEN event_type = 'Send' THEN 1 ELSE 0 END)")
+      ).to_h { |source_id, sent| [ source_id, sent.to_i ] }
+
+    bounces = Event.reputation_bounces.where(source_id: source_ids, event_at: last_30_days).group(:source_id).count
 
     last_event_at = source_ids.index_with { |id| Event.where(source_id: id).maximum(:event_at) }
 
     source_ids.index_with do |id|
-      sent = counts.dig(id, :sent) || 0
-      bounced = counts.dig(id, :bounced) || 0
+      sent = counts[id] || 0
+      bounced = bounces[id] || 0
       {
         sent_30d: sent,
         bounce_rate: sent.positive? ? (bounced.to_f / sent * 100) : nil,
@@ -138,9 +140,7 @@ class SourcesController < ApplicationController
   end
 
   def bounce_breakdown(events)
-    events.event_type_bounce.group(:bounce_type).count.transform_keys do |bounce_type|
-      bounce_type.presence || "Unknown"
-    end
+    events.event_type_bounce.group(:bounce_type, :bounce_sub_type).count
   end
 end
 end

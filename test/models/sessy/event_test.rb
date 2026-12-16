@@ -33,6 +33,19 @@ module Sessy
       event = Event.last
       assert event.event_type_bounce?
       assert event.permanent_bounce?
+      assert_equal "General", event.bounce_sub_type
+    end
+
+    test "only hard bounces that reached a mail server count toward the bounce rate" do
+      {
+        "hard" => [ "Permanent", "General" ],
+        "soft" => [ "Transient", "MailboxFull" ],
+        "suppressed" => [ "Permanent", "OnAccountSuppressionList" ]
+      }.each do |id, (type, sub_type)|
+        Event.ingest(EventPayload.new(ses_bounce_event(message_id: id, bounce_type: type, bounce_sub_type: sub_type)), source: @source)
+      end
+
+      assert_equal [ "hard" ], Event.reputation_bounces.pluck(:ses_message_id)
     end
 
     test "opens and clicks are stamped when they happened, not when the mail was sent" do
